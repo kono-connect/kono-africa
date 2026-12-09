@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout KONO repository
         uses: actions/checkout@v4
 
       - name: Install Java
@@ -23,21 +23,41 @@ jobs:
 
       - name: Install Android SDK
         uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Check ZIP file
+        run: |
+          ls -lh KONO-Android-Upload.zip
+          unzip -l KONO-Android-Upload.zip
 
       - name: Extract KONO project
         run: |
           mkdir android-project
           unzip -q KONO-Android-Upload.zip -d android-project
 
+      - name: Locate Android project
+        run: |
+          find android-project -name settings.gradle -o -name settings.gradle.kts
+
       - name: Build APK
-        working-directory: android-project
-        run: gradle assembleDebug
+        run: |
+          cd android-project
+          gradle assembleDebug
 
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
           name: KONO-Android-APK
           path: android-project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+### Step 2
+Scroll down and tap **Commit changes**.
+
+Tell me when you've saved it. We'll check the next build together.
+
+**Important:** This corrects the SDK setup issue, but we still need to verify that the ZIP contains a valid Android project before promising an APK.
