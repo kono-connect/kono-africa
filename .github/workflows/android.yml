@@ -1,63 +1,48 @@
 name: Build KONO Android APK
 
 on:
-  push:
-    paths:
-      - '.github/workflows/android.yml'
-      - 'KONO-Android-Upload.zip'
-  workflow_dispatch:
+push:
+paths:
+- '.github/workflows/android.yml'
+- 'KONO-Android-Upload.zip'
+workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout KONO repository
-        uses: actions/checkout@v4
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
 
-      - name: Install Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - name: Install Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
+  - name: Install Android SDK
+    uses: android-actions/setup-android@v4
+    with:
+      packages: 'platform-tools'
 
-      - name: Install Gradle
-        uses: gradle/actions/setup-gradle@v4
+  - name: Extract KONO project
+    run: |
+      mkdir android-project
+      unzip -q KONO-Android-Upload.zip -d android-project
 
-      - name: Check ZIP file
-        run: |
-          ls -lh KONO-Android-Upload.zip
-          unzip -l KONO-Android-Upload.zip
+  - name: Check extracted files
+    run: |
+      find android-project -maxdepth 3 -type f | head -80
 
-      - name: Extract KONO project
-        run: |
-          mkdir android-project
-          unzip -q KONO-Android-Upload.zip -d android-project
+  - name: Build APK
+    run: |
+      cd android-project
+      gradle assembleDebug
 
-      - name: Locate Android project
-        run: |
-          find android-project -name settings.gradle -o -name settings.gradle.kts
-
-      - name: Build APK
-        run: |
-          cd android-project
-          gradle assembleDebug
-
-      - name: Save APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: KONO-Android-APK
-          path: android-project/**/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-### Step 2
-Scroll down and tap **Commit changes**.
-
-Tell me when you've saved it. We'll check the next build together.
-
-**Important:** This corrects the SDK setup issue, but we still need to verify that the ZIP contains a valid Android project before promising an APK.
+  - name: Save APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: KONO-Android-APK
+      path: android-project/**/build/outputs/apk/debug/*.apk
+      if-no-files-found: error
